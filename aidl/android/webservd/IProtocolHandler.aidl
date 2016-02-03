@@ -14,6 +14,14 @@
 
 package android.webservd;
 
+import android.webservd.IRequestHandler;
+
 interface IProtocolHandler {
-  String GetName();
+  // Add a new request handler. See aidl/android/webservd/IRequestHandler.aidl
+  void AddRequestHandler(in IRequestHandler handler);
+  void RemoveRequestHandler(in IRequestHandler handler);
+  @utf8InCpp String GetName();
+  int GetPort();
+  @utf8InCpp String GetProtocol();
+  @nullable byte[] GetCertificateFingerprint();
 }
