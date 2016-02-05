@@ -12,13 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef WEBSERVER_LIBWEBSERV_BINDER_CONSTANTS_H_
-#define WEBSERVER_LIBWEBSERV_BINDER_CONSTANTS_H_
+#include "webserv_common/binder_constants.h"
 
-namespace libwebserv {
+namespace webservd {
 
-extern const char kWebserverBinderServiceName[];
+const char kWebserverBinderServiceName[] = "android.webservd.Server";
 
 }  // namespace libwebserv
-
-#endif  // WEBSERVER_LIBWEBSERV_BINDER_CONSTANTS_H_
