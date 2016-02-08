@@ -62,6 +62,7 @@ define webservd_common_libraries
         libbrillo-binder \
         libcutils \
         libutils \
+        libbinderwrapper \
         libbinder
   endif
 

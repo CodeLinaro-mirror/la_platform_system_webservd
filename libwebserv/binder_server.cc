@@ -17,6 +17,7 @@
 #include <utils/String16.h>
 
 #include "libwebserv/binder_constants.h"
+#include "libwebserv/protocol_handler.h"
 
 #include <string>
 #include <vector>
@@ -97,6 +98,37 @@ bool BinderServer::BuildLocalState(android::sp<android::IBinder> server) {
     //             Tell |it| about |remote_handler|
   }
   return true;
+}
+
+ProtocolHandler* BinderServer::GetDefaultHttpHandler() {
+  return GetProtocolHandler(ProtocolHandler::kHttp);
+}
+
+ProtocolHandler* BinderServer::GetDefaultHttpsHandler() {
+  return GetProtocolHandler(ProtocolHandler::kHttps);
+}
+
+ProtocolHandler* BinderServer::GetProtocolHandler(const string& /*name*/) {
+  // TODO(sadmac) Once BuildLocalState populates the map of protocol handlers,
+  //              use it to return a result here.
+  return nullptr;
+}
+
+bool BinderServer::IsConnected() const {
+  return remote_server_.get() != nullptr;
+}
+
+void BinderServer::OnProtocolHandlerConnected(
+    const base::Callback<void(ProtocolHandler*)>& /*callback*/) {
+}
+
+void BinderServer::OnProtocolHandlerDisconnected(
+    const base::Callback<void(ProtocolHandler*)>& /*callback*/) {
+
+}
+
+base::TimeDelta BinderServer::GetDefaultRequestTimeout() const {
+  return base::TimeDelta(); // = 0
 }
 
 }  // namespace libwebserv
