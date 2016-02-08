@@ -14,7 +14,7 @@
 
 #include "libwebserv/binder_server.h"
 
-#include "libwebserv/binder_constants.h"
+#include "webserv_common/binder_constants.h"
 #include "libwebserv/protocol_handler.h"
 
 #include <string>
@@ -43,7 +43,7 @@ BinderServer::BinderServer(brillo::MessageLoop* message_loop,
 void BinderServer::TryConnecting() {
   ClearLocalState();
   android::sp<android::IBinder> binder = binder_wrapper_->GetService(
-      libwebserv::kWebserverBinderServiceName);
+      webservd::kWebserverBinderServiceName);
   if (!binder.get()) {
     LOG(INFO) << "Webservd has not registered with service manager.";
   } else if (!BuildLocalState(binder)) {

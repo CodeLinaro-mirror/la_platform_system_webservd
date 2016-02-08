@@ -84,9 +84,7 @@ LOCAL_MODULE := libwebserv-binder-internal
 LOCAL_SRC_FILES += \
     ../aidl/android/webservd/IServer.aidl \
     ../aidl/android/webservd/IProtocolHandler.aidl \
-    ../aidl/android/webservd/IRequestHandler.aidl \
-    ../webserv_common/binder_request.cc \
-    binder_constants.cc
+    ../aidl/android/webservd/IRequestHandler.aidl
 
 LOCAL_AIDL_INCLUDES := $(LOCAL_PATH)/../aidl
 $(eval $(webservd_common))

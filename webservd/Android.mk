@@ -54,6 +54,14 @@ LOCAL_SRC_FILES := \
     temp_file_manager.cc \
     utils.cc \
 
+ifeq ($(system_webservd_use_binder),true)
+LOCAL_SRC_FILES += \
+    ../aidl/android/webservd/IServer.aidl \
+    ../aidl/android/webservd/IProtocolHandler.aidl \
+    ../aidl/android/webservd/IRequestHandler.aidl \
+    binder_server.cc
+endif
+
 ifdef BRILLO
 LOCAL_SRC_FILES += keystore_encryptor.cc
 else

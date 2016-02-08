@@ -28,6 +28,7 @@ define webservd_common
   endif
   ifeq ($(system_webservd_use_binder),true)
     LOCAL_CFLAGS += -DWEBSERV_USE_BINDER
+    LOCAL_AIDL_INCLUDES += $(webservd_root)/aidl
   endif
 
   # libbrillo's secure_blob.h calls "using Blob::vector" to expose its base
@@ -64,6 +65,7 @@ define webservd_common_libraries
         libutils \
         libbinderwrapper \
         libbinder
+    LOCAL_STATIC_LIBRARIES += libwebserv_common
   endif
 
 endef  # webserv_common_libraries
