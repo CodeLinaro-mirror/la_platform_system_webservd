@@ -14,15 +14,12 @@
 
 #include "libwebserv/binder_server.h"
 
-#include <utils/String16.h>
-
 #include "libwebserv/binder_constants.h"
 #include "libwebserv/protocol_handler.h"
 
 #include <string>
 #include <vector>
 
-using android::String16;
 using android::sp;
 using android::IBinder;
 using std::string;
@@ -76,7 +73,8 @@ void BinderServer::ClearLocalState() {
 bool BinderServer::BuildLocalState(android::sp<android::IBinder> server) {
   remote_server_ = android::interface_cast<RemoteServer>(server);
   vector<sp<IBinder>> remote_raw_binders;
-  if (!remote_server_->GetProtocolHandlers(&remote_raw_binders).isOk()) {
+  if (!remote_server_->GetProtocolHandlers(nullptr,
+                                           &remote_raw_binders).isOk()) {
     // Possibly the server died, this is not necessarily an error.
     LOG(INFO) << "Webservd failed to tell us about protocol handlers.";
     return false;
@@ -86,7 +84,7 @@ bool BinderServer::BuildLocalState(android::sp<android::IBinder> server) {
   for (auto& raw_binder: remote_raw_binders) {
     sp<RemoteProtocolHandler> remote_handler =
         android::interface_cast<RemoteProtocolHandler>(raw_binder);
-    String16 name;
+    string name;
     if (!remote_handler->GetName(&name).isOk()) {
       LOG(INFO) << "Remote handler could not report its name.";
       return false;

@@ -17,6 +17,13 @@ package android.webservd;
 import android.webservd.IProtocolHandler;
 
 interface IServer {
-  List<IBinder> GetProtocolHandlers();
-}
+  // Default timeout (in seconds) for request.
+  int GetDefaultRequestTimeout();
 
+  // Retrieve a quick status message from the server.
+  @utf8InCpp String Ping();
+
+  // Get a list of protocol handlers. If name is non-empty, only handlers with
+  // that name are returned.
+  List<IBinder> GetProtocolHandlers(in @utf8InCpp String name);
+}
