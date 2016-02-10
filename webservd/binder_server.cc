@@ -15,6 +15,7 @@
 #include <set>
 
 #include "webservd/binder_server.h"
+#include "webservd/protocol_handler.h"
 #include "android/webservd/BnProtocolHandler.h"
 
 using android::sp;
@@ -31,9 +32,9 @@ using std::vector;
 
 namespace webservd {
 namespace {
-class ProtocolHandler : public android::webservd::BnProtocolHandler {
+class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
  public:
-  ProtocolHandler(const Config::ProtocolHandler& config)
+  BinderProtocolHandler(const Config::ProtocolHandler& config)
       : config_(config) {
   }
 
@@ -81,7 +82,7 @@ class ProtocolHandler : public android::webservd::BnProtocolHandler {
   Config::ProtocolHandler config_;
   set<sp<IRequestHandler>> handlers_;
 
-  DISALLOW_COPY_AND_ASSIGN(ProtocolHandler);
+  DISALLOW_COPY_AND_ASSIGN(BinderProtocolHandler);
 };
 
 }  // namespace
@@ -89,7 +90,7 @@ class ProtocolHandler : public android::webservd::BnProtocolHandler {
 BinderServer::BinderServer(const Config& config)
     : config_(config) {
   for (const auto& handler_config : config_.protocol_handlers) {
-    auto handler = new ProtocolHandler(handler_config);
+    auto handler = new BinderProtocolHandler(handler_config);
     protocol_handlers_.push_back(sp<IProtocolHandler>(handler));
   }
 }
