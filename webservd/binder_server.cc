@@ -34,8 +34,11 @@ namespace webservd {
 namespace {
 class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
  public:
-  BinderProtocolHandler(const Config::ProtocolHandler& config)
-      : config_(config) {
+  BinderProtocolHandler(string name, BinderServer* server)
+      : impl_(name, server) {}
+
+  bool Start(const Config::ProtocolHandler& config) {
+    return impl_.Start(config);
   }
 
   Status AddRequestHandler(const sp<IRequestHandler>& handler) override {
@@ -49,37 +52,32 @@ class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
   }
 
   Status GetName(string* name) override {
-    *name = config_.name;
+    *name = impl_.GetName();
     return Status::ok();
   }
 
   Status GetPort(int32_t* port) override {
-    *port = config_.port;
+    *port = impl_.GetPort();
     return Status::ok();
   }
 
   Status GetProtocol(string* protocol) override {
-    *protocol = config_.use_tls ? "https" : "http";
+    *protocol = impl_.GetProtocol();
     return Status::ok();
   }
 
-  Status GetCertificateFingerprint(unique_ptr<vector<uint8_t>>* fingerprint)
+  Status GetCertificateFingerprint(vector<uint8_t>* fingerprint)
       override {
-    if (!config_.use_tls) {
-      *fingerprint = nullptr;
-    } else {
-      // Note: config_.certificate_fingerprint is listed as a brillo::Blob,
-      // which at time of writing is an alias to vector<uint8_t>. This will
-      // break if that changes.
-      *fingerprint = unique_ptr<vector<uint8_t>>(new vector<uint8_t>(
-          config_.certificate_fingerprint));
-    }
+    // Note: ProtocolHandler::GetCertificateFingerprint returns a brillo::Blob,
+    // which at time of writing is an alias to vector<uint8_t>. This will break
+    // if that changes.
+    *fingerprint = impl_.GetCertificateFingerprint();
 
     return Status::ok();
   }
 
  private:
-  Config::ProtocolHandler config_;
+  ProtocolHandler impl_;
   set<sp<IRequestHandler>> handlers_;
 
   DISALLOW_COPY_AND_ASSIGN(BinderProtocolHandler);
@@ -90,8 +88,12 @@ class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
 BinderServer::BinderServer(const Config& config)
     : config_(config) {
   for (const auto& handler_config : config_.protocol_handlers) {
-    auto handler = new BinderProtocolHandler(handler_config);
-    protocol_handlers_.push_back(sp<IProtocolHandler>(handler));
+    sp<BinderProtocolHandler> handler_ptr{
+        new BinderProtocolHandler(handler_config.name, this)};
+
+    if (handler_ptr->Start(handler_config)) {
+      protocol_handlers_.push_back(handler_ptr);
+    }
   }
 }
 
