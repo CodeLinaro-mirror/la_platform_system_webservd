@@ -18,6 +18,8 @@
 #include <string>
 #include <vector>
 
+#include "webservd/config.h"
+
 #include "android/webservd/BnServer.h"
 #include "android/webservd/IProtocolHandler.h"
 
@@ -25,6 +27,8 @@ namespace webservd {
 
 class BinderServer : public android::webservd::BnServer {
  public:
+  explicit BinderServer(const Config& config);
+
   android::binder::Status Ping(std::string* result) override;
   android::binder::Status GetDefaultRequestTimeout(
       int32_t* timeout_seconds) override;
@@ -32,6 +36,13 @@ class BinderServer : public android::webservd::BnServer {
       const std::string& name,
       std::vector<android::sp<android::IBinder>>* result)
       override;
+
+ private:
+  Config config_;
+  std::vector<android::sp<android::webservd::IProtocolHandler>>
+      protocol_handlers_;
+
+  DISALLOW_COPY_AND_ASSIGN(BinderServer);
 };
 
 }  // namespace webservd
