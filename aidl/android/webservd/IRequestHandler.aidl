@@ -18,10 +18,6 @@ import android.webservd.IRequestHandler;
 import android.webservd.HttpRequest;
 
 interface IRequestHandler {
-  // Get the request methods that are handled by this handler. An empty return
-  // means handle all methods.
-  @utf8InCpp String[] GetMethods();
-
   // Process a request with this handler.
   oneway
   void ProcessRequest(in HttpRequest request);

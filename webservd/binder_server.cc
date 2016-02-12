@@ -12,13 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include <set>
-
 #include "webservd/binder_server.h"
 #include "webservd/protocol_handler.h"
+#include "webservd/request_handler_interface.h"
 #include "android/webservd/BnProtocolHandler.h"
 
 using android::sp;
+using android::String8;
 
 using android::binder::Status;
 
@@ -32,6 +32,21 @@ using std::vector;
 
 namespace webservd {
 namespace {
+
+class BinderRequestHandler : public RequestHandlerInterface {
+ public:
+  BinderRequestHandler(const sp<IRequestHandler>& handler)
+      : handler_(handler) {}
+
+  void HandleRequest(Request* /*request*/) {
+  }
+
+ private:
+  sp<IRequestHandler> handler_;
+
+  DISALLOW_COPY_AND_ASSIGN(BinderRequestHandler);
+};
+
 class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
  public:
   BinderProtocolHandler(string name, BinderServer* server)
@@ -41,14 +56,22 @@ class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
     return impl_.Start(config);
   }
 
-  Status AddRequestHandler(const sp<IRequestHandler>& handler) override {
-    handlers_.insert(handler);
+  Status AddRequestHandler(const string& url, const string& method,
+                           const sp<IRequestHandler>& handler, string* ret)
+        override {
+    *ret = impl_.AddRequestHandler(url, method,
+        unique_ptr<RequestHandlerInterface>(new BinderRequestHandler(handler)));
     return Status::ok();
   }
 
-  Status RemoveRequestHandler(const sp<IRequestHandler>& handler) override {
-    handlers_.erase(handler);
-    return Status::ok();
+  Status RemoveRequestHandler(const string& guid) override {
+    if (impl_.RemoveRequestHandler(guid)) {
+      return Status::ok();
+    }
+
+    return Status::fromExceptionCode(
+        Status::EX_ILLEGAL_ARGUMENT,
+        String8{"No such handler registered"});
   }
 
   Status GetName(string* name) override {
@@ -78,7 +101,6 @@ class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
 
  private:
   ProtocolHandler impl_;
-  set<sp<IRequestHandler>> handlers_;
 
   DISALLOW_COPY_AND_ASSIGN(BinderProtocolHandler);
 };
