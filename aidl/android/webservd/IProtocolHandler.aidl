@@ -23,5 +23,8 @@ interface IProtocolHandler {
   @utf8InCpp String GetName();
   int GetPort();
   @utf8InCpp String GetProtocol();
-  @nullable byte[] GetCertificateFingerprint();
+
+  // Get the certificate fingerprint of this handler, empty if this handler
+  // is not handling an encrypted protocol.
+  byte[] GetCertificateFingerprint();
 }
