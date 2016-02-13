@@ -12,6 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <brillo/http/http_request.h>
+#include <brillo/mime_utils.h>
+
+#include "webservd/binder_request.h"
 #include "webservd/binder_server.h"
 #include "webservd/protocol_handler.h"
 #include "webservd/request_handler_interface.h"
@@ -24,6 +28,8 @@ using android::binder::Status;
 
 using android::webservd::IProtocolHandler;
 using android::webservd::IRequestHandler;
+using android::webservd::IHttpRequest;
+using android::webservd::HttpRequest;
 
 using std::set;
 using std::string;
@@ -38,7 +44,12 @@ class BinderRequestHandler : public RequestHandlerInterface {
   BinderRequestHandler(const sp<IRequestHandler>& handler)
       : handler_(handler) {}
 
-  void HandleRequest(Request* /*request*/) {
+  void HandleRequest(Request* request) {
+    sp<IHttpRequest> binder_request(new HttpRequest(request));
+    if (!handler_->ProcessRequest(binder_request).isOk()) {
+      request->Complete(brillo::http::status_code::InternalServerError, {},
+                        brillo::mime::text::kPlain, "Internal server error");
+    }
   }
 
  private:

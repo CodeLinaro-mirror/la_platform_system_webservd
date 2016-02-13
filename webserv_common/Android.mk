@@ -21,7 +21,6 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := libwebserv_common
 LOCAL_EXPORT_C_INCLUDE_DIRS := $(LOCAL_PATH)/..
 LOCAL_SRC_FILES := \
-    binder_request.cc \
     binder_constants.cc
 
 $(eval $(webservd_common))
