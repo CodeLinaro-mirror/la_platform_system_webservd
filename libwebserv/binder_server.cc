@@ -22,6 +22,7 @@
 
 using android::sp;
 using android::IBinder;
+using android::binder::Status;
 using std::string;
 using std::vector;
 
@@ -126,7 +127,15 @@ void BinderServer::OnProtocolHandlerDisconnected(
 }
 
 base::TimeDelta BinderServer::GetDefaultRequestTimeout() const {
-  return base::TimeDelta(); // = 0
+  int32_t timeout_seconds;
+  if (!remote_server_->GetDefaultRequestTimeout(&timeout_seconds).isOk()) {
+    LOG(ERROR) << "Could not get request timeout from remote server.";
+
+    // Precedent from the DBus server says this is the error return value.
+    return base::TimeDelta::Max();
+  }
+
+  return base::TimeDelta::FromSeconds(timeout_seconds);
 }
 
 }  // namespace libwebserv
