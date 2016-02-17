@@ -36,6 +36,7 @@
 namespace libwebserv {
 
 class ProtocolHandler;
+class BinderProtocolHandler;
 class BinderPHGroup;
 
 class LIBWEBSERV_PRIVATE BinderServer : public Server {
@@ -74,8 +75,8 @@ class LIBWEBSERV_PRIVATE BinderServer : public Server {
   android::BinderWrapper* binder_wrapper_;
 
   android::sp<RemoteServer> remote_server_;
-  //std::map<std::string, std::unique_ptr<BinderPHGroup>>
-  //    local_protocol_handlers_;
+  std::map<std::string, std::unique_ptr<BinderProtocolHandler>>
+      local_protocol_handlers_;
 
   base::WeakPtrFactory<BinderServer> weak_ptr_factory_{this};
   DISALLOW_COPY_AND_ASSIGN(BinderServer);
