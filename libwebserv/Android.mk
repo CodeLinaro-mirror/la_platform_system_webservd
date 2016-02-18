@@ -42,7 +42,9 @@ endif
 ifeq ($(system_webservd_use_binder),true)
 LOCAL_SHARED_LIBRARIES += libwebserv-binder-internal
 LOCAL_SRC_FILES += \
-    binder_server.cc
+    binder_server.cc \
+    binder_request_handler.cc \
+    binder_request_impl.cc
 endif
 
 $(eval $(webservd_common))
