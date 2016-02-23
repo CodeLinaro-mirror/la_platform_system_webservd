@@ -59,6 +59,8 @@ LOCAL_SRC_FILES += \
     ../aidl/android/webservd/IServer.aidl \
     ../aidl/android/webservd/IProtocolHandler.aidl \
     ../aidl/android/webservd/IRequestHandler.aidl \
+    ../aidl/android/webservd/IHttpRequest.aidl \
+    binder_request.cc \
     binder_server.cc
 endif
 

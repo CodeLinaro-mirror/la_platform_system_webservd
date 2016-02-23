@@ -15,10 +15,10 @@
 package android.webservd;
 
 import android.webservd.IRequestHandler;
-import android.webservd.HttpRequest;
+import android.webservd.IHttpRequest;
 
 interface IRequestHandler {
   // Process a request with this handler.
   oneway
-  void ProcessRequest(in HttpRequest request);
+  void ProcessRequest(in IHttpRequest request);
 }

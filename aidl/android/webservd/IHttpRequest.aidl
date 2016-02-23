@@ -12,21 +12,30 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "binder_request.h"
+package android.webservd;
 
-using android::status_t;
-using android::Parcel;
+interface IHttpRequest {
+  // The URL being requested
+  @utf8InCpp String GetUrl();
 
-namespace android {
-namespace webservd {
+  // The HTTP Request Method
+  @utf8InCpp String GetMethod();
 
-status_t HttpRequest::writeToParcel(Parcel* /*parcel*/) const {
-  return android::OK;
+  // The HTTP Headers
+  @utf8InCpp String[] GetHeaders();
+
+  // The HTTP POST parameters
+  @utf8InCpp String[] GetPostParams();
+
+  // The URL parameters
+  @utf8InCpp String[] GetQueryParams();
+
+  // Socket that will pass the request body
+  FileDescriptor GetBody();
+
+  // Send a response to this request
+  FileDescriptor Respond(
+    in int status_code,
+    in @utf8InCpp String[] response_headers,
+    in int data_size);
 }
-
-status_t HttpRequest::readFromParcel(const Parcel* /*parcel*/) {
-  return android::OK;
-}
-
-}  // namespace webservd
-}  // namespace android
