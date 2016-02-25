@@ -27,6 +27,7 @@ LOCAL_SRC_FILES := \
     protocol_handler.cc \
     request_handler_callback.cc \
     request_utils.cc \
+    response.cc \
     server.cc \
 
 ifeq ($(system_webservd_use_dbus),true)
@@ -34,7 +35,7 @@ LOCAL_SHARED_LIBRARIES += libwebservd-client-internal
 LOCAL_SRC_FILES += \
     dbus_bindings/org.chromium.WebServer.RequestHandler.dbus-xml \
     request.cc \
-    response.cc \
+    dbus_response.cc \
     dbus_protocol_handler.cc \
     dbus_server.cc
 endif
