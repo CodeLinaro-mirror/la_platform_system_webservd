@@ -45,7 +45,8 @@ LOCAL_SHARED_LIBRARIES += libwebserv-binder-internal
 LOCAL_SRC_FILES += \
     binder_server.cc \
     binder_request_handler.cc \
-    binder_request_impl.cc
+    binder_request_impl.cc \
+    binder_response.cc
 endif
 
 $(eval $(webservd_common))

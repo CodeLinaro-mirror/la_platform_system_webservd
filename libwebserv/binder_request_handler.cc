@@ -15,6 +15,7 @@
 #include "libwebserv/binder_request_handler.h"
 
 #include "libwebserv/binder_request_impl.h"
+#include "libwebserv/binder_response.h"
 
 using android::binder::Status;
 using android::sp;
@@ -80,6 +81,10 @@ Status BinderRequestHandler::ProcessRequest(const sp<IHttpRequest>& request) {
   unique_ptr<Request> internal_request(
       new BinderRequestImpl(url, method, headers, query_params,
                             post_params, std::move(body)));
+  unique_ptr<Response> internal_response(new BinderResponse(request));
+
+  handler_->HandleRequest(std::move(internal_request),
+                          std::move(internal_response));
 
   return Status::ok();
 }
