@@ -14,11 +14,10 @@
 
 #include "webserv_common/binder_constants.h"
 
+#include "libwebserv/binder_request_handler.h"
 #include "libwebserv/binder_server.h"
 #include "libwebserv/protocol_handler.h"
 #include "libwebserv/request_handler_callback.h"
-
-#include "android/webservd/BnRequestHandler.h"
 
 #include <map>
 #include <set>
@@ -28,7 +27,6 @@
 using android::sp;
 using android::IBinder;
 using android::binder::Status;
-using android::webservd::IHttpRequest;
 using android::webservd::IProtocolHandler;
 using android::webservd::IRequestHandler;
 using std::map;
@@ -39,22 +37,6 @@ using std::unique_ptr;
 using std::vector;
 
 namespace libwebserv {
-
-class BinderRequestHandler : public android::webservd::BnRequestHandler {
- public:
-  explicit BinderRequestHandler(unique_ptr<RequestHandlerInterface> handler)
-      : handler_(std::move(handler)) {}
-
-  Status ProcessRequest(const sp<IHttpRequest>& request) override {
-    (void)request;
-    return Status::ok();
-  }
-
- private:
-  unique_ptr<RequestHandlerInterface> handler_;
-
-  DISALLOW_COPY_AND_ASSIGN(BinderRequestHandler);
-};
 
 class BinderProtocolHandler : public ProtocolHandler {
  public:
@@ -212,7 +194,7 @@ BinderServer::BinderServer(brillo::MessageLoop* message_loop,
 
 void BinderServer::TryConnecting() {
   ClearLocalState();
-  android::sp<android::IBinder> binder = binder_wrapper_->GetService(
+  sp<IBinder> binder = binder_wrapper_->GetService(
       webservd::kWebserverBinderServiceName);
   if (!binder.get()) {
     LOG(INFO) << "Webservd has not registered with service manager.";
@@ -236,7 +218,7 @@ void BinderServer::ClearLocalState() {
   remote_server_.clear();
 }
 
-bool BinderServer::BuildLocalState(android::sp<android::IBinder> server) {
+bool BinderServer::BuildLocalState(sp<IBinder> server) {
   remote_server_ = android::interface_cast<RemoteServer>(server);
   vector<sp<IBinder>> remote_raw_binders;
   if (!remote_server_->GetProtocolHandlers(nullptr,
