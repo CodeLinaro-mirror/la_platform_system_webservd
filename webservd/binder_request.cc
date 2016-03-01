@@ -94,6 +94,11 @@ Status HttpRequest::Respond(int32_t status_code,
                             const vector<string>& response_headers,
                             int32_t data_size,
                             ScopedFd* response_stream) {
+  if (response_headers.size() % 2) {
+    return Status::fromExceptionCode(Status::EX_ILLEGAL_ARGUMENT,
+        String8("Header array contained unmatched key."));
+  }
+
   vector<tuple<string,string>> headers_map;
 
   for (auto it = response_headers.crbegin();
