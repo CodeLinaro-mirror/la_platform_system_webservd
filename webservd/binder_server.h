@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "webservd/config.h"
+#include "webservd/encryptor.h"
 #include "webservd/server_interface.h"
 #include "webservd/temp_file_manager.h"
 
@@ -47,10 +48,22 @@ class BinderServer : public android::webservd::BnServer,
   const Config& GetConfig() const override { return config_; }
   TempFileManager* GetTempFileManager() override { return &temp_file_manager_; }
 
+  // Allows injection of a non-default |encryptor| (used for testing). The
+  // caller retains ownership of the pointer.
+  void SetEncryptor(Encryptor* encryptor) {
+    encryptor_ = encryptor;
+  }
+
  private:
   base::FilePath GetUploadDirectory() const;
+  void InitTlsData();
 
   Config config_;
+  brillo::Blob TLS_certificate_;
+  brillo::Blob TLS_certificate_fingerprint_;
+  brillo::SecureBlob TLS_private_key_;
+  std::unique_ptr<Encryptor> default_encryptor_;
+  Encryptor* encryptor_;
   FileDeleter file_deleter_;
   TempFileManager temp_file_manager_{GetUploadDirectory(), &file_deleter_};
 
