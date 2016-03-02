@@ -20,6 +20,7 @@
 
 #include "webservd/config.h"
 #include "webservd/server_interface.h"
+#include "webservd/temp_file_manager.h"
 
 #include "android/webservd/BnServer.h"
 #include "android/webservd/IProtocolHandler.h"
@@ -44,10 +45,15 @@ class BinderServer : public android::webservd::BnServer,
   void ProtocolHandlerStarted(ProtocolHandler* /*handler*/) override {}
   void ProtocolHandlerStopped(ProtocolHandler* /*handler*/) override {}
   const Config& GetConfig() const override { return config_; }
-  TempFileManager* GetTempFileManager() override { return nullptr; }
+  TempFileManager* GetTempFileManager() override { return &temp_file_manager_; }
 
  private:
+  base::FilePath GetUploadDirectory() const;
+
   Config config_;
+  FileDeleter file_deleter_;
+  TempFileManager temp_file_manager_{GetUploadDirectory(), &file_deleter_};
+
   std::vector<android::sp<android::webservd::IProtocolHandler>>
       protocol_handlers_;
 

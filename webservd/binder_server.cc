@@ -118,6 +118,16 @@ class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
 
 }  // namespace
 
+base::FilePath BinderServer::GetUploadDirectory() const {
+  base::FilePath upload_dir;
+#ifdef __ANDROID__
+  upload_dir = base::FilePath{"/data/misc/webservd/uploads"};
+#else
+  CHECK(base::GetTempDir(&upload_dir));
+#endif
+  return upload_dir;
+}
+
 BinderServer::BinderServer(const Config& config)
     : config_(config) {
   for (const auto& handler_config : config_.protocol_handlers) {
