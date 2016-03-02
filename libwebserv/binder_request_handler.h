@@ -23,14 +23,14 @@ namespace libwebserv {
 class BinderRequestHandler : public android::webservd::BnRequestHandler {
  public:
   explicit BinderRequestHandler(
-      std::unique_ptr<libwebserv::RequestHandlerInterface> handler)
-      : handler_(std::move(handler)) {}
+      libwebserv::RequestHandlerInterface* handler)
+      : handler_(handler) {}
 
   android::binder::Status ProcessRequest(
       const android::sp<android::webservd::IHttpRequest>& request) override;
 
  private:
-  std::unique_ptr<libwebserv::RequestHandlerInterface> handler_;
+  libwebserv::RequestHandlerInterface* handler_;
 
   DISALLOW_COPY_AND_ASSIGN(BinderRequestHandler);
 };
