@@ -52,7 +52,8 @@ endif
 ifeq ($(system_webservd_use_binder),true)
 LOCAL_SHARED_LIBRARIES += \
     libbinder \
-    libbrillo-binder
+    libbrillo-binder \
+    libbinderwrapper
 endif
 
 include $(BUILD_EXECUTABLE)
