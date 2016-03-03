@@ -44,7 +44,7 @@ class BinderRequestHandler : public RequestHandlerInterface {
   BinderRequestHandler(const sp<IRequestHandler>& handler)
       : handler_(handler) {}
 
-  void HandleRequest(Request* request) {
+  void HandleRequest(Request* request) override {
     sp<IHttpRequest> binder_request(new HttpRequest(request));
     if (!handler_->ProcessRequest(binder_request).isOk()) {
       request->Complete(brillo::http::status_code::InternalServerError, {},
