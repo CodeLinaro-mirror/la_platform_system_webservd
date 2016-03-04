@@ -240,6 +240,11 @@ void BinderServer::TryConnecting() {
 void BinderServer::ClearLocalState() {
   for (auto& local_handler: local_protocol_handlers_) {
     local_handler.second->ResetRemoteProtocolHandlers();
+    if (!on_protocol_handler_disconnected_.is_null()) {
+      message_loop_->PostTask(
+          FROM_HERE, base::Bind(on_protocol_handler_disconnected_,
+                                base::Unretained(local_handler.second.get())));
+    }
   }
 
   remote_server_.clear();
@@ -274,6 +279,11 @@ bool BinderServer::BuildLocalState(sp<IBinder> server) {
     }
 
     it->second->AddRemote(remote_handler);
+    if (!on_protocol_handler_connected_.is_null()) {
+      message_loop_->PostTask(FROM_HERE,
+                              base::Bind(on_protocol_handler_connected_,
+                                         base::Unretained(it->second.get())));
+    }
   }
   return true;
 }
@@ -304,12 +314,29 @@ bool BinderServer::IsConnected() const {
 }
 
 void BinderServer::OnProtocolHandlerConnected(
-    const base::Callback<void(ProtocolHandler*)>& /*callback*/) {
+    const base::Callback<void(ProtocolHandler*)>& callback) {
+  on_protocol_handler_connected_ = callback;
+
+  for (auto& handler : local_protocol_handlers_) {
+    if (handler.second->IsConnected()) {
+      message_loop_->PostTask(
+          FROM_HERE,
+          base::Bind(callback, base::Unretained(handler.second.get())));
+    }
+  }
 }
 
 void BinderServer::OnProtocolHandlerDisconnected(
-    const base::Callback<void(ProtocolHandler*)>& /*callback*/) {
+    const base::Callback<void(ProtocolHandler*)>& callback) {
+  on_protocol_handler_disconnected_ = callback;
 
+  for (auto& handler : local_protocol_handlers_) {
+    if (!handler.second->IsConnected()) {
+      message_loop_->PostTask(
+          FROM_HERE,
+          base::Bind(callback, base::Unretained(handler.second.get())));
+    }
+  }
 }
 
 base::TimeDelta BinderServer::GetDefaultRequestTimeout() const {
