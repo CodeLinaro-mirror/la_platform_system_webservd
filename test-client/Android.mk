@@ -19,7 +19,7 @@ LOCAL_PATH := $(my-dir)
 # executable run in tests to validate that the webserver is
 # working correctly
 include $(CLEAR_VARS)
-LOCAL_MODULE := webservd_test_client
+LOCAL_MODULE := webservd_testc
 
 # We want this executable installed for testing purposes, but only on brillo
 # images.
@@ -27,7 +27,7 @@ ifdef BRILLO
   LOCAL_MODULE_TAGS := debug
 endif
 
-LOCAL_INIT_RC := webservd_test_client.rc
+LOCAL_INIT_RC := webservd_testc.rc
 LOCAL_SRC_FILES := \
     main.cc
 
