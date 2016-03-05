@@ -72,6 +72,8 @@ class LIBWEBSERV_PRIVATE BinderServer : public Server {
   brillo::MessageLoop* message_loop_;
   base::Closure on_server_online_;
   base::Closure on_server_offline_;
+  base::Callback<void(ProtocolHandler*)> on_protocol_handler_connected_;
+  base::Callback<void(ProtocolHandler*)> on_protocol_handler_disconnected_;
   android::BinderWrapper* binder_wrapper_;
 
   android::sp<RemoteServer> remote_server_;
