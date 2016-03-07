@@ -1,4 +1,4 @@
-service webservd_tclient /system/bin/webservd_test_client
+service webservd_testc /system/bin/webservd_testc
     class late_start
     oneshot
     disabled
