@@ -18,6 +18,8 @@
 #include <brillo/http/http_request.h>
 #include <brillo/mime_utils.h>
 
+#include <firewalld/firewall.h>
+
 #include <openssl/evp.h>
 #include <openssl/x509.h>
 
@@ -222,11 +224,19 @@ void BinderServer::InitTlsData() {
   }
 }
 
-BinderServer::BinderServer(const Config& config)
+BinderServer::BinderServer(const Config& config,
+                           android::BinderWrapper* binder_wrapper)
     : config_(config),
       default_encryptor_{Encryptor::CreateDefaultEncryptor()},
       encryptor_(default_encryptor_.get()) {
   InitTlsData();
+
+  unique_ptr<firewalld::Firewall> firewall =
+      firewalld::Firewall::Connect(binder_wrapper);
+
+  if (!firewall) {
+    LOG(ERROR) << "Could not connect to firewall.";
+  }
 
   for (const auto& handler_config : config_.protocol_handlers) {
     sp<BinderProtocolHandler> handler_ptr{
@@ -234,6 +244,12 @@ BinderServer::BinderServer(const Config& config)
 
     if (handler_ptr->Start(handler_config)) {
       protocol_handlers_.push_back(handler_ptr);
+      if (firewall &&
+          !firewall->PunchTcpHole(handler_config.port,
+                                  handler_config.interface_name)) {
+          LOG(ERROR) << "Could not open port " << handler_config.port
+                     << " for protocol handler.";
+      }
     }
   }
 }

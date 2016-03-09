@@ -26,12 +26,15 @@
 #include "android/webservd/BnServer.h"
 #include "android/webservd/IProtocolHandler.h"
 
+#include <binderwrapper/binder_wrapper.h>
+
 namespace webservd {
 
 class BinderServer : public android::webservd::BnServer,
                      public webservd::ServerInterface {
  public:
-  explicit BinderServer(const Config& config);
+  explicit BinderServer(const Config& config,
+                        android::BinderWrapper* binder_wrapper);
 
   // Overrides from BnServer
   android::binder::Status Ping(std::string* result) override;

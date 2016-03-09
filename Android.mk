@@ -50,14 +50,12 @@ define webservd_common_libraries
       libchrome \
       libmicrohttpd
 
-  # TODO(wiley) Uncomment these guards once firewalld moves to binder
-  #             b/25932807
-  # ifeq ($(system_webservd_use_dbus),true)
+  ifeq ($(system_webservd_use_dbus),true)
     LOCAL_SHARED_LIBRARIES += \
         libbrillo-dbus \
         libchrome-dbus \
         libdbus
-  # endif
+  endif
   ifeq ($(system_webservd_use_binder),true)
     LOCAL_SHARED_LIBRARIES += \
         libbrillo-binder \

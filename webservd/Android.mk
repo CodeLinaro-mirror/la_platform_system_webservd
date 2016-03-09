@@ -25,12 +25,12 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := webservd
 LOCAL_SHARED_LIBRARIES := \
     libcrypto \
-    libfirewalld-client \
     libwebserv
 
 ifeq ($(system_webservd_use_dbus),true)
 LOCAL_SHARED_LIBRARIES += \
-    libwebserv-proxies-internal
+    libwebserv-proxies-internal \
+    libfirewalld-client
 endif
 
 ifdef BRILLO
@@ -44,7 +44,6 @@ endif
 LOCAL_SRC_FILES := \
     config.cc \
     error_codes.cc \
-    firewalld_firewall.cc \
     log_manager.cc \
     main.cc \
     protocol_handler.cc \
@@ -60,6 +59,8 @@ LOCAL_SRC_FILES += \
     ../aidl/android/webservd/IHttpRequest.aidl \
     binder_request.cc \
     binder_server.cc
+LOCAL_SHARED_LIBRARIES += \
+    libfirewalld-binder-client
 endif
 
 ifeq ($(system_webservd_use_dbus),true)
@@ -69,6 +70,7 @@ LOCAL_SRC_FILES += \
     dbus_bindings/org.chromium.WebServer.Server.dbus-xml \
     dbus_protocol_handler.cc \
     dbus_request_handler.cc \
+    firewalld_firewall.cc \
     server.cc
 endif
 
