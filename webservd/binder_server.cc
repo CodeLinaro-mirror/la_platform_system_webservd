@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <base/bind.h>
 #include <base/files/file_util.h>
 #include <base/rand_util.h>
 
@@ -77,8 +78,10 @@ class BinderRequestHandler : public RequestHandlerInterface {
 
 class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
  public:
-  BinderProtocolHandler(string name, BinderServer* server)
-      : impl_(name, server) {}
+  BinderProtocolHandler(string name, BinderServer* server,
+                        android::BinderWrapper* binder_wrapper)
+      : impl_(name, server),
+        binder_wrapper_(binder_wrapper) {}
 
   bool Start(const Config::ProtocolHandler& config) {
     return impl_.Start(config);
@@ -89,6 +92,11 @@ class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
         override {
     *ret = impl_.AddRequestHandler(url, method,
         unique_ptr<RequestHandlerInterface>(new BinderRequestHandler(handler)));
+
+    binder_wrapper_->RegisterForDeathNotifications(
+        IRequestHandler::asBinder(handler),
+        base::Bind(&BinderProtocolHandler::HandlerDied,
+                   base::Unretained(this), *ret));
     return Status::ok();
   }
 
@@ -128,7 +136,12 @@ class BinderProtocolHandler : public android::webservd::BnProtocolHandler {
   }
 
  private:
+  void HandlerDied(const string& guid) {
+    impl_.RemoveRequestHandler(guid);
+  }
+
   ProtocolHandler impl_;
+  android::BinderWrapper* binder_wrapper_;
 
   DISALLOW_COPY_AND_ASSIGN(BinderProtocolHandler);
 };
@@ -240,7 +253,7 @@ BinderServer::BinderServer(const Config& config,
 
   for (const auto& handler_config : config_.protocol_handlers) {
     sp<BinderProtocolHandler> handler_ptr{
-        new BinderProtocolHandler(handler_config.name, this)};
+        new BinderProtocolHandler(handler_config.name, this, binder_wrapper)};
 
     if (handler_ptr->Start(handler_config)) {
       protocol_handlers_.push_back(handler_ptr);

@@ -27,12 +27,6 @@ LOCAL_SHARED_LIBRARIES := \
     libcrypto \
     libwebserv
 
-ifeq ($(system_webservd_use_dbus),true)
-LOCAL_SHARED_LIBRARIES += \
-    libwebserv-proxies-internal \
-    libfirewalld-client
-endif
-
 ifdef BRILLO
 
 LOCAL_SHARED_LIBRARIES += \
@@ -51,7 +45,6 @@ LOCAL_SRC_FILES := \
     temp_file_manager.cc \
     utils.cc \
 
-ifeq ($(system_webservd_use_binder),true)
 LOCAL_SRC_FILES += \
     ../aidl/android/webservd/IServer.aidl \
     ../aidl/android/webservd/IProtocolHandler.aidl \
@@ -61,18 +54,6 @@ LOCAL_SRC_FILES += \
     binder_server.cc
 LOCAL_SHARED_LIBRARIES += \
     libfirewalld-binder-client
-endif
-
-ifeq ($(system_webservd_use_dbus),true)
-LOCAL_SRC_FILES += \
-    dbus_bindings/dbus-service-config.json \
-    dbus_bindings/org.chromium.WebServer.ProtocolHandler.dbus-xml \
-    dbus_bindings/org.chromium.WebServer.Server.dbus-xml \
-    dbus_protocol_handler.cc \
-    dbus_request_handler.cc \
-    firewalld_firewall.cc \
-    server.cc
-endif
 
 ifdef BRILLO
 LOCAL_SRC_FILES += keystore_encryptor.cc
@@ -85,20 +66,3 @@ LOCAL_INIT_RC := webservd.rc
 $(eval $(webservd_common))
 $(eval $(webservd_common_libraries))
 include $(BUILD_EXECUTABLE)
-
-# libwebservd-client-internal shared library
-# ========================================================
-# You do not want to depend on this.  Depend on libwebserv instead.
-# libwebserv abstracts and helps you consume this interface.
-
-ifeq ($(system_webservd_use_dbus),true)
-include $(CLEAR_VARS)
-LOCAL_MODULE := libwebservd-client-internal
-LOCAL_SRC_FILES := \
-    dbus_bindings/dbus-service-config.json \
-    dbus_bindings/org.chromium.WebServer.ProtocolHandler.dbus-xml \
-    dbus_bindings/org.chromium.WebServer.Server.dbus-xml \
-
-LOCAL_DBUS_PROXY_PREFIX := webservd
-include $(BUILD_SHARED_LIBRARY)
-endif
