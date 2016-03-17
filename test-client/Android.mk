@@ -40,20 +40,9 @@ LOCAL_C_INCLUDES :=
 LOCAL_SHARED_LIBRARIES := \
     libbrillo \
     libchrome \
-    libwebserv
-
-ifeq ($(system_webservd_use_dbus),true)
-LOCAL_SHARED_LIBRARIES += \
-    libdbus \
-    libbrillo-dbus \
-    libchrome-dbus
-endif
-
-ifeq ($(system_webservd_use_binder),true)
-LOCAL_SHARED_LIBRARIES += \
+    libwebserv \
     libbinder \
     libbrillo-binder \
     libbinderwrapper
-endif
 
 include $(BUILD_EXECUTABLE)

@@ -16,7 +16,6 @@
 
 LOCAL_PATH := $(my-dir)
 
-ifeq ($(system_webservd_use_binder),true)
 include $(CLEAR_VARS)
 LOCAL_MODULE := libwebserv_common
 LOCAL_EXPORT_C_INCLUDE_DIRS := $(LOCAL_PATH)/..
@@ -26,4 +25,3 @@ LOCAL_SRC_FILES := \
 $(eval $(webservd_common))
 $(eval $(webservd_common_libraries))
 include $(BUILD_STATIC_LIBRARY)
-endif

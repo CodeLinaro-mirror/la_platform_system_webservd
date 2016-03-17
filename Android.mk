@@ -16,20 +16,11 @@
 
 webservd_root := $(my-dir)
 
-system_webservd_use_dbus := true
-system_webservd_use_binder :=
-
 # Definitions applying to all targets. $(eval) this last.
 define webservd_common
   LOCAL_CPP_EXTENSION := .cc
   LOCAL_CFLAGS += -Wall -Werror
-  ifeq ($(system_webservd_use_dbus),true)
-    LOCAL_CFLAGS += -DWEBSERV_USE_DBUS
-  endif
-  ifeq ($(system_webservd_use_binder),true)
-    LOCAL_CFLAGS += -DWEBSERV_USE_BINDER
-    LOCAL_AIDL_INCLUDES += $(webservd_root)/aidl
-  endif
+  LOCAL_AIDL_INCLUDES += $(webservd_root)/aidl
 
   # libbrillo's secure_blob.h calls "using Blob::vector" to expose its base
   # class's constructors. This causes a "conflicts with version inherited from
@@ -48,23 +39,13 @@ define webservd_common_libraries
       libbrillo-http \
       libbrillo-stream \
       libchrome \
-      libmicrohttpd
-
-  ifeq ($(system_webservd_use_dbus),true)
-    LOCAL_SHARED_LIBRARIES += \
-        libbrillo-dbus \
-        libchrome-dbus \
-        libdbus
-  endif
-  ifeq ($(system_webservd_use_binder),true)
-    LOCAL_SHARED_LIBRARIES += \
-        libbrillo-binder \
-        libcutils \
-        libutils \
-        libbinderwrapper \
-        libbinder
-    LOCAL_STATIC_LIBRARIES += libwebserv_common
-  endif
+      libmicrohttpd \
+      libbrillo-binder \
+      libcutils \
+      libutils \
+      libbinderwrapper \
+      libbinder
+  LOCAL_STATIC_LIBRARIES += libwebserv_common
 
 endef  # webserv_common_libraries
 

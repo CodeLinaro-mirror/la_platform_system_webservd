@@ -228,6 +228,10 @@ void BinderServer::TryConnecting() {
   } else if (!BuildLocalState(binder)) {
     ClearLocalState();
   } else {
+    if (!on_server_online_.is_null()) {
+        message_loop_->PostTask(FROM_HERE, on_server_online_);
+    }
+
     // Got a binder, built up appropriate local state, our job is done.
     return;
   }
@@ -247,6 +251,9 @@ void BinderServer::ClearLocalState() {
     }
   }
 
+  if (remote_server_.get() && !on_server_offline_.is_null()) {
+      message_loop_->PostTask(FROM_HERE, on_server_offline_);
+  }
   remote_server_.clear();
 }
 
