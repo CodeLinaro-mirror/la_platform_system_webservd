@@ -31,15 +31,15 @@ BinderRequestImpl::BinderRequestImpl(const string& url,
   CHECK(!(query_params.size() % 2));
   CHECK(!(post_params.size() % 2));
 
-  for (auto it = headers.crbegin(); it != headers.crend(); it += 2) {
+  for (auto it = headers.cbegin(); it != headers.cend(); it += 2) {
     headers_.emplace(*it, *(it + 1));
   }
 
-  for (auto it = query_params.crbegin(); it != query_params.crend(); it += 2) {
+  for (auto it = query_params.cbegin(); it != query_params.cend(); it += 2) {
     get_data_.emplace(*it, *(it + 1));
   }
 
-  for (auto it = post_params.crbegin(); it != post_params.crend(); it += 2) {
+  for (auto it = post_params.cbegin(); it != post_params.cend(); it += 2) {
     post_data_.emplace(*it, *(it + 1));
   }
 }
