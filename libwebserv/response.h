@@ -40,8 +40,8 @@ class LIBWEBSERV_EXPORT Response {
   virtual ~Response() = default;
 
   // Adds a single HTTP response header to the response.
-  void AddHeader(const std::string& header_name,
-                 const std::string& value);
+  virtual void AddHeader(const std::string& header_name,
+                         const std::string& value);
 
   // Adds number of HTTP response headers to the response.
   virtual void AddHeaders(
