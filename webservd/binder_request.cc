@@ -107,7 +107,7 @@ Status HttpRequest::Respond(int32_t status_code,
     headers_map.emplace_back(*it, *(it + 1));
   }
 
-  base::File file = request_->Complete(status_code, headers_map, data_size);
+  ::base::File file = request_->Complete(status_code, headers_map, data_size);
 
   if (!file.IsValid()) {
     // We've already handled this request
