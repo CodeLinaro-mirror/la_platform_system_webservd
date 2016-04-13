@@ -183,7 +183,7 @@ class BinderProtocolHandler : public ProtocolHandler {
       Status status = handler->GetCertificateFingerprint(&result);
       if (!status.isOk()) {
         LOG(WARNING) << "Could not get certificate fingerprint "
-                     << "from protocol handler: " << status;
+                     << "from protocol handler: " << status.toString8();
       } else if (!result.empty()) {
         break;
       }
