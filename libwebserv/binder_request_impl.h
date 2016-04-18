@@ -20,7 +20,7 @@
 
 #include <brillo/streams/file_stream.h>
 
-#include <android-base/unique_fd.h>
+#include <nativehelper/ScopedFd.h>
 
 #include "libwebserv/request.h"
 
@@ -33,12 +33,12 @@ class BinderRequestImpl : public Request {
                     const std::vector<std::string>& headers,
                     const std::vector<std::string>& query_params,
                     const std::vector<std::string>& post_params,
-                    android::base::unique_fd&& body);
+                    ScopedFd&& body);
 
   brillo::StreamPtr GetDataStream() override;
 
  private:
-  android::base::unique_fd body_;
+  ScopedFd body_;
 
   DISALLOW_COPY_AND_ASSIGN(BinderRequestImpl);
 };

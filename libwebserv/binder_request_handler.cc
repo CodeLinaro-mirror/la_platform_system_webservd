@@ -33,7 +33,7 @@ Status BinderRequestHandler::ProcessRequest(const sp<IHttpRequest>& request) {
   vector<string> headers;
   vector<string> query_params;
   vector<string> post_params;
-  android::base::unique_fd body;
+  ScopedFd body;
 
   // TODO(b/27407721): Fewer binder calls here
   status = request->GetUrl(&url);
