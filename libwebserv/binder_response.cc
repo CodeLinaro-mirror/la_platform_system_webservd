@@ -44,7 +44,7 @@ void BinderResponse::Reply(int status_code,
                            const std::string& mime_type) {
   vector<string> headers;
   AddHeader(brillo::http::response_header::kContentType, mime_type);
-  ScopedFd data_out;
+  android::base::unique_fd data_out;
 
   for (const auto& header : headers_) {
     headers.emplace_back(header.first);

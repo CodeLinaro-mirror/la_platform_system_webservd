@@ -19,7 +19,7 @@
 #include <string>
 #include <vector>
 
-#include <nativehelper/ScopedFd.h>
+#include <android-base/unique_fd.h>
 
 #include "android/webservd/BnHttpRequest.h"
 
@@ -33,7 +33,7 @@ class HttpRequest final : public android::webservd::BnHttpRequest {
  public:
   explicit HttpRequest(::webservd::Request* request) : request_(request) {}
 
-  android::binder::Status GetBody(ScopedFd* body) override;
+  android::binder::Status GetBody(android::base::unique_fd* body) override;
   android::binder::Status GetUrl(std::string* url) override;
   android::binder::Status GetMethod(std::string* method) override;
   android::binder::Status GetQueryParams(std::vector<std::string>* params)
@@ -46,11 +46,11 @@ class HttpRequest final : public android::webservd::BnHttpRequest {
       int32_t status_code,
       const std::vector<std::string>& response_headers,
       int32_t data_size,
-      ScopedFd* response_stream) override;
+      android::base::unique_fd* response_stream) override;
 
  private:
   ::webservd::Request* request_;
-  ScopedFd body_;
+  android::base::unique_fd body_;
 
   DISALLOW_COPY_AND_ASSIGN(HttpRequest);
 };
