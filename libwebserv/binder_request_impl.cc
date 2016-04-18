@@ -24,7 +24,7 @@ BinderRequestImpl::BinderRequestImpl(const string& url,
                                      const vector<string>& headers,
                                      const vector<string>& query_params,
                                      const vector<string>& post_params,
-                                     android::base::unique_fd&& body)
+                                     ScopedFd&& body)
     : Request(url, method),
       body_(std::move(body)) {
   CHECK(!(headers.size() % 2));
