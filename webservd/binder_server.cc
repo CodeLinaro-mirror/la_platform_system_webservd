@@ -59,7 +59,7 @@ const char kKeyFile[] = "/var/lib/webservd-key";
 
 class BinderRequestHandler : public RequestHandlerInterface {
  public:
-  BinderRequestHandler(const sp<IRequestHandler>& handler)
+  explicit BinderRequestHandler(const sp<IRequestHandler>& handler)
       : handler_(handler) {}
 
   void HandleRequest(Request* request) override {
