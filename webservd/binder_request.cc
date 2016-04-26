@@ -33,7 +33,7 @@ namespace android {
 namespace webservd {
 
 namespace {
-Status DupToScopedFd(int fd, ScopedFd* target) {
+Status DupToScopedFd(int fd, android::base::unique_fd* target) {
 
   do {
     target->reset(dup(fd));
@@ -51,7 +51,7 @@ Status DupToScopedFd(int fd, ScopedFd* target) {
 
 }  // namespace
 
-Status HttpRequest::GetBody(ScopedFd* body) {
+Status HttpRequest::GetBody(android::base::unique_fd* body) {
   return DupToScopedFd(request_->GetBodyDataFileDescriptor(), body);
 }
 
@@ -93,7 +93,7 @@ Status HttpRequest::GetHeaders(vector<string>* headers) {
 Status HttpRequest::Respond(int32_t status_code,
                             const vector<string>& response_headers,
                             int32_t data_size,
-                            ScopedFd* response_stream) {
+                            android::base::unique_fd* response_stream) {
   if (response_headers.size() % 2) {
     return Status::fromExceptionCode(Status::EX_ILLEGAL_ARGUMENT,
         String8("Header array contained unmatched key."));
