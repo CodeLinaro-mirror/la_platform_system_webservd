@@ -62,8 +62,6 @@ const char kDefaultConfigFilePath[] = "/etc/webservd/config";
 #ifndef __ANDROID__
 const char kServiceName[] = "org.chromium.WebServer";
 const char kRootServicePath[] = "/org/chromium/WebServer";
-const char kWebServerUserName[] = "webservd";
-const char kWebServerGroupName[] = "webservd";
 #endif  // !defined(__ANDROID__)
 
 class Daemon final : public BaseDaemon {
