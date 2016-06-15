@@ -24,4 +24,5 @@ LOCAL_SRC_FILES := \
 
 $(eval $(webservd_common))
 $(eval $(webservd_common_libraries))
+LOCAL_STATIC_LIBRARIES := $(filter-out $(LOCAL_MODULE),$(LOCAL_STATIC_LIBRARIES))
 include $(BUILD_STATIC_LIBRARY)
