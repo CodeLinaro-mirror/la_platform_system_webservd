@@ -28,7 +28,7 @@ namespace libwebserv {
 
 class BinderResponse : public Response {
  public:
-  BinderResponse(const android::sp<android::webservd::IHttpRequest>& request);
+  explicit BinderResponse(const android::sp<android::webservd::IHttpRequest>& request);
 
   // Overrides
   void AddHeaders(
