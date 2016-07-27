@@ -32,7 +32,7 @@ struct RequestDataContainer {
   std::vector<uint8_t> data;
 };
 
-void OnCopySuccess(std::shared_ptr<RequestDataContainer> container,
+void OnCopySuccess(const std::shared_ptr<RequestDataContainer>& container,
                    brillo::StreamPtr /* in_stream */,
                    brillo::StreamPtr out_stream,
                    uint64_t /* size_copied */) {
@@ -44,7 +44,7 @@ void OnCopySuccess(std::shared_ptr<RequestDataContainer> container,
                                   std::move(container->data));
 }
 
-void OnCopyError(std::shared_ptr<RequestDataContainer> container,
+void OnCopyError(const std::shared_ptr<RequestDataContainer>& container,
                  brillo::StreamPtr /* in_stream */,
                  brillo::StreamPtr /* out_stream */,
                  const brillo::Error* error) {

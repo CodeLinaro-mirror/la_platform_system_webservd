@@ -282,7 +282,7 @@ Status BinderServer::GetProtocolHandlers(
     vector<sp<IBinder>>* result) {
   result->clear();
 
-  for (auto handler : protocol_handlers_) {
+  for (const auto& handler : protocol_handlers_) {
     string handler_name;
 
     if (name.empty()) {
