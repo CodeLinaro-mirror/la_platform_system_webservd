@@ -99,7 +99,7 @@ class BinderProtocolHandler : public ProtocolHandler {
     ResetRemoteProtocolHandlers();
   }
 
-  bool AddRemote(sp<IProtocolHandler> handler) {
+  bool AddRemote(const sp<IProtocolHandler>& handler) {
     string name;
     int32_t port;
     string protocol;
@@ -138,7 +138,7 @@ class BinderProtocolHandler : public ProtocolHandler {
     unique_ptr<RequestHandlerRegistration> registration(
         new RequestHandlerRegistration(url, method, std::move(handler)));
 
-    for (sp<IProtocolHandler> remote : remote_handlers_) {
+    for (const sp<IProtocolHandler>& remote : remote_handlers_) {
       registration->AddRemote(remote);
     }
 
@@ -257,7 +257,7 @@ void BinderServer::ClearLocalState() {
   remote_server_.clear();
 }
 
-bool BinderServer::BuildLocalState(sp<IBinder> server) {
+bool BinderServer::BuildLocalState(const sp<IBinder>& server) {
   remote_server_ = android::interface_cast<RemoteServer>(server);
   vector<sp<IBinder>> remote_raw_binders;
   if (!remote_server_->GetProtocolHandlers("", &remote_raw_binders).isOk()) {

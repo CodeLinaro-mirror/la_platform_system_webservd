@@ -66,7 +66,7 @@ class LIBWEBSERV_PRIVATE BinderServer : public Server {
 
   void TryConnecting();
   void ClearLocalState();
-  bool BuildLocalState(android::sp<android::IBinder> server);
+  bool BuildLocalState(const android::sp<android::IBinder>& server);
 
   // Used to poll for webservd availability and notify the user of changes
   brillo::MessageLoop* message_loop_;
