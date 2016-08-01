@@ -21,12 +21,6 @@ LOCAL_PATH := $(my-dir)
 include $(CLEAR_VARS)
 LOCAL_MODULE := webservd_testc
 
-# We want this executable installed for testing purposes, but only on brillo
-# images.
-ifdef BRILLO
-  LOCAL_MODULE_TAGS := debug
-endif
-
 LOCAL_INIT_RC := webservd_testc.rc
 LOCAL_SRC_FILES := \
     main.cc
