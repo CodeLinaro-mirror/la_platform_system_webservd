@@ -19,9 +19,10 @@
 #include <brillo/dbus/exported_object_manager.h>
 
 #include "webservd/dbus_request_handler.h"
+#include "webservd/dbus_server.h"
 #include "webservd/protocol_handler.h"
 #include "webservd/request.h"
-#include "webservd/server.h"
+
 
 using brillo::dbus_utils::AsyncEventSequencer;
 using brillo::dbus_utils::DBusObject;
@@ -33,7 +34,7 @@ DBusProtocolHandler::DBusProtocolHandler(
     ExportedObjectManager* object_manager,
     const dbus::ObjectPath& object_path,
     ProtocolHandler* protocol_handler,
-    Server* server)
+    DBusServer* server)
     : dbus_object_{new DBusObject{object_manager, object_manager->GetBus(),
                                   object_path}},
       protocol_handler_{protocol_handler},

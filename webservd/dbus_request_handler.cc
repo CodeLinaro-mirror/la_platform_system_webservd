@@ -22,8 +22,8 @@
 #include <brillo/mime_utils.h>
 
 #include "libwebserv/dbus-proxies.h"
+#include "webservd/dbus_server.h"
 #include "webservd/request.h"
-#include "webservd/server.h"
 
 namespace webservd {
 
@@ -42,7 +42,7 @@ void OnError(Request* request,
 
 }  // anonymous namespace
 
-DBusRequestHandler::DBusRequestHandler(Server* server,
+DBusRequestHandler::DBusRequestHandler(DBusServer* server,
                                        RequestHandlerProxy* handler_proxy)
     : server_{server},
       handler_proxy_{handler_proxy} {

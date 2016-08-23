@@ -38,14 +38,14 @@ class DBusProtocolHandler;
 class DBusServerRequest;
 
 // Top-level D-Bus object to interface with the server as a whole.
-class Server final : public org::chromium::WebServer::ServerInterface,
-                     public ServerInterface {
+class DBusServer final : public org::chromium::WebServer::ServerInterface,
+                         public ServerInterface {
  public:
-  Server(brillo::dbus_utils::ExportedObjectManager* object_manager,
+  DBusServer(brillo::dbus_utils::ExportedObjectManager* object_manager,
          const Config& config, std::unique_ptr<FirewallInterface> firewall);
   // Need to off-line the destructor to allow |protocol_handler_map_| to contain
   // a forward-declared pointer to DBusProtocolHandler.
-  ~Server();
+  ~DBusServer();
 
   void RegisterAsync(
       const brillo::dbus_utils::AsyncEventSequencer::CompletionAction& cb);
@@ -98,8 +98,8 @@ class Server final : public org::chromium::WebServer::ServerInterface,
   FileDeleter file_deleter_;
   TempFileManager temp_file_manager_{GetUploadDirectory(), &file_deleter_};
 
-  base::WeakPtrFactory<Server> weak_ptr_factory_{this};
-  DISALLOW_COPY_AND_ASSIGN(Server);
+  base::WeakPtrFactory<DBusServer> weak_ptr_factory_{this};
+  DISALLOW_COPY_AND_ASSIGN(DBusServer);
 };
 
 }  // namespace webservd

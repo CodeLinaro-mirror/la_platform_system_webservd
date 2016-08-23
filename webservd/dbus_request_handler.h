@@ -25,13 +25,13 @@
 
 namespace webservd {
 
-class Server;
+class DBusServer;
 
 // A D-Bus interface for a request handler.
 class DBusRequestHandler final : public RequestHandlerInterface {
  public:
   using RequestHandlerProxy = org::chromium::WebServer::RequestHandlerProxy;
-  DBusRequestHandler(Server* server,
+  DBusRequestHandler(DBusServer* server,
                      RequestHandlerProxy* handler_proxy);
 
   // Called to process an incoming HTTP request this handler is subscribed
@@ -39,7 +39,7 @@ class DBusRequestHandler final : public RequestHandlerInterface {
   void HandleRequest(Request* request) override;
 
  private:
-  Server* server_{nullptr};
+  DBusServer* server_{nullptr};
   RequestHandlerProxy* handler_proxy_{nullptr};
 
   DISALLOW_COPY_AND_ASSIGN(DBusRequestHandler);

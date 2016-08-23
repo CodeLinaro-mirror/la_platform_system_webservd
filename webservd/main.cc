@@ -35,7 +35,7 @@
 #include "webservd/binder_server.h"
 #include "webserv_common/binder_constants.h"
 #else
-#include "webservd/server.h"
+#include "webservd/dbus_server.h"
 #endif
 #include "webservd/config.h"
 #include "webservd/log_manager.h"
@@ -79,7 +79,7 @@ class Daemon final : public BaseDaemon {
 #ifndef __ANDROID__
   void RegisterDBusObjectsAsync(AsyncEventSequencer* sequencer) override {
     webservd::LogManager::Init(base::FilePath{config_.log_directory});
-    server_.reset(new webservd::Server{
+    server_.reset(new webservd::DBusServer{
         object_manager_.get(), config_,
         std::unique_ptr<webservd::FirewallInterface>{new FirewallImpl()}});
     server_->RegisterAsync(
@@ -125,7 +125,7 @@ class Daemon final : public BaseDaemon {
   std::unique_ptr<webservd::BinderServer> server_;
   brillo::BinderWatcher binder_watcher_;
 #else
-  std::unique_ptr<webservd::Server> server_;
+  std::unique_ptr<webservd::DBusServer> server_;
 #endif  // __ANDROID__
 
   DISALLOW_COPY_AND_ASSIGN(Daemon);

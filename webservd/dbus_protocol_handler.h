@@ -40,7 +40,7 @@ namespace webservd {
 
 class ProtocolHandler;
 class Request;
-class Server;
+class DBusServer;
 
 // This is a D-Bus interface object for the internal ProtocolHandler class.
 class DBusProtocolHandler final
@@ -50,7 +50,7 @@ class DBusProtocolHandler final
       brillo::dbus_utils::ExportedObjectManager* object_manager,
       const dbus::ObjectPath& object_path,
       ProtocolHandler* protocol_handler,
-      Server* server);
+      DBusServer* server);
   ~DBusProtocolHandler();
 
   void RegisterAsync(
@@ -117,7 +117,7 @@ class DBusProtocolHandler final
   // Reference back to the real ProtocolHandler object.
   ProtocolHandler* protocol_handler_{nullptr};
   // Reference back to the Server class.
-  Server* server_{nullptr};
+  DBusServer* server_{nullptr};
 
   // Called when the owner of a service name changes.  We're only interested in
   // transitions to the empty string, indicating that a service name owner has

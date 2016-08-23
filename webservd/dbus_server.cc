@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "webservd/server.h"
+#include "webservd/dbus_server.h"
 
 #include <openssl/evp.h>
 #include <openssl/x509.h>
@@ -76,7 +76,7 @@ brillo::SecureBlob LoadAndValidatePrivateKey(const base::FilePath& key_file,
 
 namespace webservd {
 
-Server::Server(ExportedObjectManager* object_manager, const Config& config,
+DBusServer::DBusServer(ExportedObjectManager* object_manager, const Config& config,
                std::unique_ptr<FirewallInterface> firewall)
     : dbus_object_{new DBusObject{
           object_manager, object_manager->GetBus(),
@@ -89,9 +89,9 @@ Server::Server(ExportedObjectManager* object_manager, const Config& config,
       config_.default_request_timeout_seconds);
 }
 
-Server::~Server() {}
+DBusServer::~DBusServer() {}
 
-void Server::RegisterAsync(
+void DBusServer::RegisterAsync(
     const AsyncEventSequencer::CompletionAction& completion_callback) {
   scoped_refptr<AsyncEventSequencer> sequencer(new AsyncEventSequencer());
   dbus_adaptor_.RegisterWithDBusObject(dbus_object_.get());
@@ -102,7 +102,7 @@ void Server::RegisterAsync(
     CreateProtocolHandler(&handler_config);
 
   firewall_->WaitForServiceAsync(dbus_object_->GetBus().get(),
-                                 base::Bind(&Server::OnFirewallServiceOnline,
+                                 base::Bind(&DBusServer::OnFirewallServiceOnline,
                                             weak_ptr_factory_.GetWeakPtr()));
 
   dbus_object_->RegisterAsync(
@@ -115,7 +115,7 @@ void Server::RegisterAsync(
   sequencer->OnAllTasksCompletedCall({completion_callback});
 }
 
-void Server::OnFirewallServiceOnline() {
+void DBusServer::OnFirewallServiceOnline() {
   LOG(INFO) << "Firewall service is on-line. "
             << "Opening firewall for protocol handlers";
   for (auto& handler_config : config_.protocol_handlers) {
@@ -131,11 +131,11 @@ void Server::OnFirewallServiceOnline() {
   }
 }
 
-std::string Server::Ping() {
+std::string DBusServer::Ping() {
   return "Web Server is running";
 }
 
-void Server::ProtocolHandlerStarted(ProtocolHandler* handler) {
+void DBusServer::ProtocolHandlerStarted(ProtocolHandler* handler) {
   CHECK(protocol_handler_map_.find(handler) == protocol_handler_map_.end())
       << "Protocol handler already registered";
   std::string path = base::StringPrintf("/org/chromium/WebServer/Servers/%d",
@@ -150,19 +150,19 @@ void Server::ProtocolHandlerStarted(ProtocolHandler* handler) {
   protocol_handler_map_.emplace(handler, std::move(dbus_protocol_handler));
 }
 
-void Server::ProtocolHandlerStopped(ProtocolHandler* handler) {
+void DBusServer::ProtocolHandlerStopped(ProtocolHandler* handler) {
   CHECK_EQ(1u, protocol_handler_map_.erase(handler))
       << "Unknown protocol handler";
 }
 
-void Server::CreateProtocolHandler(Config::ProtocolHandler* handler_config) {
+void DBusServer::CreateProtocolHandler(Config::ProtocolHandler* handler_config) {
   std::unique_ptr<ProtocolHandler> protocol_handler{
       new ProtocolHandler{handler_config->name, this}};
   if (protocol_handler->Start(*handler_config))
     protocol_handlers_.push_back(std::move(protocol_handler));
 }
 
-void Server::InitTlsData() {
+void DBusServer::InitTlsData() {
   if (!TLS_certificate_.empty())
     return;  // Already initialized.
 
@@ -227,7 +227,7 @@ void Server::InitTlsData() {
   }
 }
 
-base::FilePath Server::GetUploadDirectory() const {
+base::FilePath DBusServer::GetUploadDirectory() const {
   base::FilePath upload_dir;
 #ifdef __ANDROID__
   upload_dir = base::FilePath{"/data/misc/webservd/uploads"};
